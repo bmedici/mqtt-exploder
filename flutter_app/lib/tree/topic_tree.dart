@@ -7,7 +7,7 @@ import '../decoding/payload_text.dart';
 class TopicNode {
   TopicNode._(this.name, this.parent) : depth = _depthOf(parent);
 
-  // Segment name; for the root, the broker host
+  // Segment name; for the root, the profile name
   final String name;
 
   // Null for the root only

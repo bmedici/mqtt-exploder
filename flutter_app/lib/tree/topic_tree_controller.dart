@@ -141,9 +141,9 @@ class TopicTreeController extends Notifier<TopicTreeState> {
       return;
     }
 
-    // First connection of the session: a tree named after the broker host
+    // First connection of the session: a tree named after the profile
     if (next.isConnected && _tree == null) {
-      _tree = TopicTree(_hostOf(next.url));
+      _tree = TopicTree(_rootNameOf(next));
       _emit();
     }
   }
@@ -162,7 +162,7 @@ class TopicTreeController extends Notifier<TopicTreeState> {
       if (!session.isActive) {
         return;
       }
-      tree = TopicTree(_hostOf(session.url));
+      tree = TopicTree(_rootNameOf(session));
       _tree = tree;
     }
 
@@ -457,7 +457,18 @@ bool _sameRules(List<DecodeRule> a, List<DecodeRule> b) {
   return true;
 }
 
-// Broker host shown on the root line
+// Profile name shown on the root line, the broker host when the session has none
+String _rootNameOf(SessionState session) {
+  final name = session.profileName?.trim() ?? '';
+
+  // No profile name: fall back to the host
+  if (name.isEmpty) {
+    return _hostOf(session.url);
+  }
+  return name;
+}
+
+// Broker host from the session URL
 String _hostOf(String? url) {
   // No URL known
   if (url == null) {
