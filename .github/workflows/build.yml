@@ -1,0 +1,158 @@
+name: build
+
+on:
+  push:
+    branches: [develop]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.3'
+
+defaults:
+  run:
+    working-directory: flutter_app
+    shell: bash
+
+jobs:
+  check:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+  build-macos:
+    name: Build macOS
+    needs: check
+    if: github.ref_type == 'tag'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Compute version
+        id: version
+        run: |
+          # Version comes from the tag, without its leading v
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build app
+        run: |
+          flutter build macos --release \
+            --build-name "${{ steps.version.outputs.version }}" \
+            --build-number "${{ github.run_number }}"
+
+      - name: Package zip
+        run: |
+          # ditto keeps the bundle's symlinks and extended attributes intact
+          cd build/macos/Build/Products/Release
+          ditto -c -k --sequesterRsrc --keepParent "MQTT Exploder.app" \
+            "$GITHUB_WORKSPACE/MQTT-Exploder-${{ steps.version.outputs.version }}-macos.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: MQTT-Exploder-*-macos.zip
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows
+    needs: check
+    if: github.ref_type == 'tag'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Compute version
+        id: version
+        run: |
+          # Version comes from the tag, without its leading v
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build app
+        run: |
+          flutter build windows --release \
+            --build-name "${{ steps.version.outputs.version }}" \
+            --build-number "${{ github.run_number }}"
+
+      - name: Package zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/windows/x64/runner/Release/* `
+            -DestinationPath "$env:GITHUB_WORKSPACE/MQTT-Exploder-${{ steps.version.outputs.version }}-windows.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: MQTT-Exploder-*-windows.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [build-macos, build-windows]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
+          body: |
+            ## Install on macOS
+
+            1. Download `MQTT-Exploder-*-macos.zip` and unzip it.
+            2. Move **MQTT Exploder.app** to `/Applications`.
+            3. The app is not notarised yet, so macOS blocks the first launch. Open it once, then go to
+               **System Settings → Privacy & Security** and click **Open Anyway**.
+               Or, from a terminal:
+               ```
+               xattr -dr com.apple.quarantine "/Applications/MQTT Exploder.app"
+               ```
+
+            Universal build (Apple silicon and Intel), macOS 12 or later.
+
+            ## Install on Windows
+
+            Download `MQTT-Exploder-*-windows.zip`, unzip it anywhere and run `mqtt_exploder.exe`.
