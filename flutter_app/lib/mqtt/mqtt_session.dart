@@ -24,6 +24,9 @@ class MqttSession {
   // Worker events, broadcast so several listeners can follow the session
   Stream<WorkerEvent> get events => _events.stream;
 
+  // Completes when the isolate ends, on shutdown or after an uncaught error
+  Future<void> get exited => _exited.future;
+
   // Spawn the worker and wait for its command port
   static Future<MqttSession> start() async {
     final uiPort = ReceivePort();

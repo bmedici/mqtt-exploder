@@ -119,6 +119,27 @@ class SessionController extends Notifier<SessionState> {
     final session = await MqttSession.start();
     _session = session;
     _eventSub = session.events.listen(_onEvent);
+    session.exited.then((_) => _onWorkerExited(session));
+  }
+
+  // Worker ended on its own: report the failure and forget it so the next connect spawns a new one
+  void _onWorkerExited(MqttSession session) {
+    // Intentional shutdown or already replaced
+    if (!identical(_session, session)) {
+      return;
+    }
+    _eventSub?.cancel();
+    _eventSub = null;
+    _session = null;
+    session.dispose();
+    ref.read(activityLogProvider.notifier).error('MQTT worker stopped unexpectedly', detail: state.error?.detail);
+
+    // Nothing in progress: keep the current state
+    if (!state.isBusy && !state.isActive) {
+      return;
+    }
+    final error = state.error ?? const ErrorEvent(ErrorCode.unknown, 'Worker crashed');
+    state = state.copyWith(phase: ConnectionPhase.failed, error: error, clearNextRetryAt: true);
   }
 
   // Map one worker event to state, batches or the activity log
