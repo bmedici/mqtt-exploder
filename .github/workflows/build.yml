@@ -22,7 +22,8 @@ defaults:
 jobs:
   check:
     name: Analyze and test
-    runs-on: ubuntu-latest
+    # macOS host: native asset hooks (cnativeapi) need GTK/X11 on Linux
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
