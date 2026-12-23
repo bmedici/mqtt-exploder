@@ -81,6 +81,12 @@ MappedError mapConnectionError(Object error, {mqtt.MqttConnectReturnCode? return
   return MappedError(ErrorCode.unknown, 'Connection failed', detail: text);
 }
 
+// Certificate, key or CA refused while building the security context, before any socket is opened
+MappedError mapCertificateError(Object error) {
+  final text = error.toString();
+  return MappedError(ErrorCode.tlsHandshake, 'Certificate files rejected: ${_tlsReason(error, text)}', detail: text);
+}
+
 // TLS or certificate exception, possibly wrapped by mqtt_client
 bool _isTls(Object error, String text) {
   if (error is TlsException) {

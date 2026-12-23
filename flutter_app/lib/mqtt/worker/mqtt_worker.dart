@@ -124,7 +124,14 @@ class _MqttWorker {
   // Build a client, connect and subscribe; returns null on success, the mapped error otherwise
   Future<MappedError?> _tryConnect(int generation, ConnectRequest request) async {
     _logOpening(request);
-    final client = _buildClient(request, generation);
+
+    // Build the client: a rejected certificate or key throws here
+    final mqtt.MqttServerClient client;
+    try {
+      client = _buildClient(request, generation);
+    } catch (error) {
+      return mapCertificateError(error);
+    }
     _client = client;
     try {
       await client.connect(request.username, request.password).timeout(
