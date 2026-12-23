@@ -573,13 +573,11 @@ class _ProfileEditorState extends ConsumerState<_ProfileEditor> {
                           SubscriptionsSection(profile: profile, topicFocus: widget.topicFocus),
                         ],
                       ),
-                      _CollapsibleSection(
-                        title: 'Certificates',
-                        summary: _certificatesSummary(profile),
-                        children: [
-                          CertificatesSection(profile: profile),
-                        ],
-                      ),
+
+                      // TLS fields always shown under a group title
+                      const _GroupTitle('TLS'),
+                      CertificatesSection(profile: profile),
+                      const SizedBox(height: 4),
                       _CollapsibleSection(
                         title: 'Advanced',
                         summary: _advancedSummary(profile),
@@ -928,21 +926,6 @@ String _subscriptionsSummary(List<Subscription> subscriptions) {
   return '${subscriptions.length} topics';
 }
 
-// Certificates summary: None, or the file names
-String _certificatesSummary(ConnectionProfile profile) {
-  final names = [
-    profile.caCertificate?.name,
-    profile.clientCertificate?.name,
-    profile.clientKey?.name,
-  ].whereType<String>().toList();
-
-  // No file set
-  if (names.isEmpty) {
-    return 'None';
-  }
-  return names.join(', ');
-}
-
 // Advanced summary: the client ID, or automatic
 String _advancedSummary(ConnectionProfile profile) {
   final clientId = profile.clientId;
@@ -952,6 +935,21 @@ String _advancedSummary(ConnectionProfile profile) {
     return 'Automatic client ID';
   }
   return clientId;
+}
+
+// Title of an always-open group of fields, styled like a collapsible section header
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+    );
+  }
 }
 
 // Header of a collapsible section: title, one-line summary, chevron that turns with the state
