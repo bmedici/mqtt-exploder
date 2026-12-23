@@ -1,6 +1,6 @@
 # MQTT Exploder specification
 
-MQTT Exploder is a desktop MQTT client: it connects to a broker, builds the tree of received topics, shows the value and history of the selected topic, and publishes messages. Written in Flutter, [MIT](../../LICENSE) licence, © BM Conseil. This spec is normative; it defines the product's behaviour and appearance.
+MQTT Exploder is a desktop MQTT client: it connects to a broker, builds the tree of received topics, shows the value and history of the selected topic, and publishes messages. Written in Flutter, [MIT](../../LICENSE) licence, © BMC2. This spec is normative; it defines the product's behaviour and appearance.
 
 ## Target
 
@@ -45,8 +45,8 @@ MQTT Exploder is a desktop MQTT client: it connects to a broker, builds the tree
 | Topic | Decision |
 |---|---|
 | Platforms | macOS, then Windows, later iOS and Android. No web. |
-| Identity | Display name "MQTT Exploder", application ID `io.bmconseil.mqttexploder`. |
-| Licence | MIT, © BM Conseil. |
+| Identity | Display name "MQTT Exploder", application ID `com.bmc2.mqttexploder`. |
+| Licence | MIT, © BMC2. |
 | Layout | Tree on the left, selected topic on the right (details, composer below), status bar at the bottom. Full-window connection home outside a session. |
 | Look | Tinted neutral surfaces, teal accent, sentence case, Material outlined icons bundled with Flutter, no icon package ([interface §1](01-interface.md)). |
 | Theme | Follows the system; manual Light / Dark in preferences. |

@@ -271,7 +271,7 @@ Folder: `~/Library/Application Support/<bundle id>/` (macOS sandbox: `~/Library/
 ## 8. macOS configuration
 
 - **Display name**: MQTT Exploder (`CFBundleName`, `CFBundleDisplayName`, app menu).
-- **Bundle id**: `io.bmconseil.mqttexploder`.
+- **Bundle id**: `com.bmc2.mqttexploder`.
 - **Signing**: none in phase 1 (Flutter ad hoc signing in development).
 - **Entitlements** (`DebugProfile.entitlements`, `Release.entitlements`): `com.apple.security.app-sandbox`; `com.apple.security.network.client` (broker connection); `com.apple.security.files.user-selected.read-write` (certificates, then value export in phase 3); no keychain entitlement in phase 1.
 - **Minimum macOS**: Flutter 3.50 default.

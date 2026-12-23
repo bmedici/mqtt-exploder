@@ -10,4 +10,4 @@ MQTT client for macOS and Windows (iOS and Android later), written in Flutter.
 
 ## License
 
-[MIT](LICENSE) © 2026 BM Conseil.
+[MIT](LICENSE) © 2026 BMC2.

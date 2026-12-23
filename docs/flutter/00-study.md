@@ -10,8 +10,8 @@ Functional and UI spec: [docs/spec/](../spec/00-index.md). Toolchain: Flutter 3.
 | Layout | Tree on the left, selected topic on the right (§4). |
 | Icons | Material *outlined* icons bundled with Flutter; no icon package. |
 | Location | `flutter_app/` at the repository root. |
-| Identity | Display name **MQTT Exploder**, bundle id `io.bmconseil.mqttexploder`. |
-| Licence | [MIT](../../LICENSE), © BM Conseil. |
+| Identity | Display name **MQTT Exploder**, bundle id `com.bmc2.mqttexploder`. |
+| Licence | [MIT](../../LICENSE), © BMC2. |
 | Signing | Later. Until then no keychain: secrets live in the profiles file (§6). |
 | Out of scope for phases 1–7 | Charts ([charts](../spec/06-charts.md)), AI assistant ([data](../spec/07-data.md)). |
 

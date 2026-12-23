@@ -213,7 +213,7 @@ Section headings 12 / 600 muted; help text 12 muted.
 
 ### 9.3 About box
 
-Opened by "About MQTT Exploder". Dialog, radius 10: app icon; "MQTT Exploder" in 15 / 600; "Version <x.y.z>" in muted; "MIT License" and "© BM Conseil" in muted; "Close" button. Esc closes.
+Opened by "About MQTT Exploder". Dialog, radius 10: app icon; "MQTT Exploder" in 15 / 600; "Version <x.y.z>" in muted; "MIT License" and "© BMC2" in muted; "Close" button. Esc closes.
 
 ### 9.4 Confirmation
 
